@@ -2,6 +2,7 @@
 #include "GroupList.h"
 #include "InputException.h"
 #include "RangeException.h"
+#include "TextProcessor.h"
 #include <climits>
 #include <new>
 #include <cstring>
@@ -129,6 +130,32 @@ static void editStudent(GroupList& list) {
     std::cout << "Изменения сохранены.\n";
 }
 
+static void processText() {
+    char* inputName = askText("Имя входного файла");
+    TextProcessor processor;
+    try {
+        processor.load(inputName);
+    } catch (...) {
+        delete[] inputName;
+        throw;
+    }
+    delete[] inputName;
+    std::cout << "\n--- Исходный текст ---\n" << processor.getText()
+              << "\n--- Результат ---\n";
+    processor.printSwapped(std::cout);
+    std::cout << "\n--------------------\nИмя файла для сохранения (Enter - не сохранять): ";
+    char* outputName = readLine(std::cin);
+    if (std::strlen(outputName) > 0) {
+        std::ofstream file(outputName, std::ios::binary);
+        delete[] outputName;
+        if (!file) throw InputException("Не удалось создать файл");
+        processor.printSwapped(file);
+        std::cout << "Результат сохранён.\n";
+    } else {
+        delete[] outputName;
+    }
+}
+
 int main() {
     GroupList list("Студенческие группы");
     while (true) {
@@ -162,6 +189,7 @@ int main() {
                 break;
             }
             case 10: list.printGoodStudents(std::cout); break;
+            case 11: processText(); break;
             }
         } catch (const AppException& error) {
             std::cout << "ОШИБКА: " << error.what() << '\n';
